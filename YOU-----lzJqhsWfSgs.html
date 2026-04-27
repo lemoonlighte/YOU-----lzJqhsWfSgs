@@ -1,0 +1,2125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Libreta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Caveat:wght@400;600;700&family=Fredoka:wght@600;700;800&family=Kalam:wght@400;700&family=Pacifico&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+:root {
+  --hot-pink: #ff1f87;
+  --pink: #ff5fa8;
+  --pink-light: #ffb6d4;
+  --magenta: #c8246e;
+  --yellow: #fff03a;
+  --yellow-bright: #ffea00;
+  --cyan: #b8e8ff;
+  --light-blue: #80c8ed;
+  --purple: #732894;
+  --purple-light: #a64db5;
+  --orange: #ff8c1a;
+  --red: #e8002a;
+  --green: #6bc850;
+  --paper: #fff8e8;
+  --paper-line: #b8d4ed;
+  --margin: #ff7a85;
+  --ink: #2a3858;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { -webkit-tap-highlight-color: transparent; }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 30% 20%, #fafafa 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 80%, #f0f0f2 0%, transparent 55%),
+    linear-gradient(135deg, #f8f7f5 0%, #ececec 100%);
+  background-attachment: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow: hidden;
+  font-family: 'Times New Roman', Times, serif;
+}
+
+/* ============ BOOK ============ */
+.book {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 3/4;
+  perspective: 2500px;
+  transform-style: preserve-3d;
+  z-index: 2;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 1.4s cubic-bezier(0.55, 0, 0.45, 1);
+}
+
+.page.flipped {
+  transform: rotateY(-180deg);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 4px 14px 14px 4px;
+  overflow: hidden;
+  box-shadow:
+    0 30px 60px -10px rgba(0,0,0,0.65),
+    0 18px 36px -18px rgba(0,0,0,0.45);
+}
+
+.face-back {
+  transform: rotateY(180deg);
+}
+
+/* Lined paper texture for backs and inside pages */
+.paper {
+  background:
+    linear-gradient(to right, transparent 38px, rgba(255,122,133,0.55) 38px, rgba(255,122,133,0.55) 39px, transparent 39px),
+    linear-gradient(to right, rgba(0,0,0,0.10) 0%, transparent 7%),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(184,212,237,0.7) 31px, rgba(184,212,237,0.7) 32px),
+    linear-gradient(to bottom, #fffbef 0%, #fff5dd 100%);
+}
+
+/* Spiral holes for inside pages */
+.paper-holes {
+  position: absolute;
+  left: 12px;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  padding: 18px 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hole {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 30% 30%, #3a3a3a 0%, #1a1a1a 60%, #000 100%);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.8), 0 1px 0 rgba(255,255,255,0.4);
+}
+
+/* ============ COVER ============ */
+.cover {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse at 80% 90%, #2a0a18 0%, transparent 55%),
+    radial-gradient(ellipse at 15% 15%, #1a1525 0%, transparent 50%),
+    #060606;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Blue spray top-left */
+.cover::before {
+  content: '';
+  position: absolute;
+  top: -8%;
+  left: -5%;
+  width: 50%;
+  height: 38%;
+  background: radial-gradient(ellipse 60% 70% at 30% 40%, rgba(180,224,250,0.55) 0%, rgba(180,224,250,0.2) 40%, transparent 70%);
+  filter: blur(6px);
+  z-index: 1;
+}
+
+/* Cover spiral binding */
+.spiral-binding {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 38px;
+  z-index: 8;
+  background: linear-gradient(to right,
+    #050505 0%, #1a1a1a 45%, #0a0a0a 80%, transparent 100%);
+}
+
+.spiral-rings {
+  position: absolute;
+  left: 5px;
+  top: 14px;
+  bottom: 14px;
+  width: 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 9;
+}
+
+.ring {
+  width: 24px;
+  height: 13px;
+  border-radius: 50%;
+  background: linear-gradient(to bottom,
+    #e8e8e8 0%, #aaa 25%, #555 60%, #888 90%, #c0c0c0 100%);
+  box-shadow:
+    inset 0 -2px 3px rgba(0,0,0,0.55),
+    inset 0 1px 1px rgba(255,255,255,0.5),
+    1px 1px 2px rgba(0,0,0,0.7);
+  position: relative;
+}
+
+.ring::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 38%;
+  bottom: -8%;
+  background: #050505;
+  border-radius: 50%;
+  z-index: -1;
+}
+
+/* Cover decorations container */
+.deco {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.deco-item {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Hot pink brushstroke */
+.brushstroke {
+  top: 36%;
+  left: 18%;
+  width: 95%;
+  height: 28%;
+  transform: rotate(-9deg);
+  z-index: 2;
+}
+
+.brushstroke svg { width: 100%; height: 100%; }
+
+/* "love RULES" text */
+.love-rules {
+  top: 22%;
+  left: 22%;
+  z-index: 4;
+  transform: rotate(-3deg);
+}
+
+.love-text {
+  font-family: 'Pacifico', cursive;
+  font-size: clamp(38px, 11vw, 56px);
+  color: var(--cyan);
+  line-height: 0.85;
+  text-shadow:
+    -1px -1px 0 #4a8cb8,
+    2px 2px 0 rgba(0,0,0,0.5),
+    4px 4px 6px rgba(0,0,0,0.4);
+  letter-spacing: -0.02em;
+  font-style: italic;
+  display: block;
+}
+
+.rules-text {
+  font-family: 'Bungee', sans-serif;
+  font-size: clamp(28px, 8vw, 38px);
+  color: var(--hot-pink);
+  text-shadow:
+    -1px -1px 0 #a01058,
+    2px 3px 0 rgba(0,0,0,0.6),
+    4px 5px 8px rgba(0,0,0,0.4);
+  display: block;
+  margin-left: 40px;
+  margin-top: -8px;
+  letter-spacing: 0.04em;
+  transform: rotate(2deg);
+}
+
+/* "peace" cloud */
+.peace-cloud {
+  top: 50%;
+  right: 5%;
+  width: 38%;
+  z-index: 4;
+  transform: rotate(6deg);
+}
+
+.cloud-shape {
+  background: var(--yellow);
+  border-radius: 50% 50% 45% 55% / 60% 55% 45% 40%;
+  padding: 22px 28px 26px;
+  position: relative;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+  transform: scale(1);
+}
+
+.cloud-shape::before, .cloud-shape::after {
+  content: '';
+  position: absolute;
+  background: var(--yellow);
+  border-radius: 50%;
+}
+
+.cloud-shape::before {
+  width: 30px; height: 26px;
+  top: -8px; left: 25%;
+}
+
+.cloud-shape::after {
+  width: 24px; height: 22px;
+  bottom: -6px; right: 30%;
+}
+
+.peace-text {
+  font-family: 'Pacifico', cursive;
+  font-size: clamp(26px, 7vw, 34px);
+  color: var(--hot-pink);
+  text-align: center;
+  line-height: 1;
+  text-shadow: 1px 1px 0 rgba(255,255,255,0.4);
+  letter-spacing: -0.01em;
+}
+
+.cloud-heart {
+  position: absolute;
+  width: 14px; height: 12px;
+}
+
+/* Bottom text "LOVE peace & KISS" */
+.bottom-text {
+  bottom: 12%;
+  left: 12%;
+  right: 5%;
+  z-index: 4;
+  transform: rotate(-2deg);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bt-love {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 800;
+  font-size: clamp(28px, 8vw, 38px);
+  color: var(--yellow);
+  text-shadow:
+    -1px -1px 0 #b8a800,
+    2px 2px 0 rgba(0,0,0,0.6),
+    3px 4px 6px rgba(0,0,0,0.4);
+  letter-spacing: 0.02em;
+}
+
+.bt-peace {
+  font-family: 'Pacifico', cursive;
+  font-size: clamp(24px, 7vw, 32px);
+  color: var(--hot-pink);
+  text-shadow:
+    1px 2px 0 rgba(0,0,0,0.5),
+    3px 4px 6px rgba(0,0,0,0.4);
+  font-style: italic;
+}
+
+.bt-kiss {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 800;
+  font-size: clamp(24px, 7vw, 32px);
+  color: white;
+  text-shadow:
+    -1px -1px 0 #999,
+    2px 2px 0 rgba(0,0,0,0.6),
+    3px 4px 6px rgba(0,0,0,0.4);
+  letter-spacing: 0.02em;
+}
+
+.bt-amp {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: clamp(22px, 6vw, 28px);
+  color: var(--yellow);
+  text-shadow: 1px 2px 0 rgba(0,0,0,0.5);
+}
+
+/* Purple curve bottom-left */
+.purple-curve {
+  bottom: -10%;
+  left: -5%;
+  width: 38%;
+  height: 32%;
+  background: radial-gradient(ellipse at 50% 0%, var(--purple) 0%, var(--purple-light) 60%, transparent 90%);
+  border-radius: 50%;
+  z-index: 1;
+  opacity: 0.85;
+}
+
+/* Pink corner top-right */
+.pink-corner {
+  top: -8%;
+  right: -10%;
+  width: 38%;
+  height: 30%;
+  background: radial-gradient(circle at 70% 30%, var(--magenta) 0%, var(--hot-pink) 50%, transparent 80%);
+  border-radius: 50%;
+  z-index: 1;
+}
+
+/* Pink area bottom-right */
+.pink-bottom {
+  bottom: 0%;
+  right: -8%;
+  width: 50%;
+  height: 28%;
+  background: radial-gradient(ellipse at 70% 90%, var(--magenta) 0%, var(--hot-pink) 40%, transparent 75%);
+  z-index: 1;
+}
+
+/* SVG icon styles */
+.icon-peace { width: 100%; height: 100%; }
+.icon-flower, .icon-heart, .icon-lips, .icon-star { width: 100%; height: 100%; }
+
+/* ============ LOCK STICKER ============ */
+.lock-sticker {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgba(255, 248, 232, 0.96);
+  padding: 14px 18px 16px;
+  border-radius: 6px;
+  box-shadow:
+    0 6px 18px rgba(0,0,0,0.5),
+    inset 0 0 0 2px rgba(0,0,0,0.08);
+  z-index: 10;
+  width: 84%;
+  max-width: 320px;
+  text-align: center;
+  border: 2px dashed var(--hot-pink);
+}
+
+.lock-sticker::before {
+  content: '★';
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  width: 28px;
+  height: 28px;
+  background: var(--yellow);
+  color: var(--hot-pink);
+  font-size: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  transform: rotate(-15deg);
+}
+
+.lock-sticker::after {
+  content: '♥';
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  background: var(--hot-pink);
+  color: white;
+  font-size: 14px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  transform: rotate(15deg);
+}
+
+.lock-prompt {
+  font-family: 'Permanent Marker', cursive;
+  font-size: 13px;
+  color: var(--hot-pink);
+  letter-spacing: 0.03em;
+  margin-bottom: 10px;
+  line-height: 1.2;
+  text-transform: lowercase;
+}
+
+.lock-input {
+  width: 100%;
+  padding: 8px 10px;
+  background: white;
+  border: 1.5px solid var(--purple);
+  border-radius: 4px;
+  font-family: 'Kalam', cursive;
+  font-size: 16px;
+  color: var(--ink);
+  text-align: center;
+  letter-spacing: 0.08em;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.lock-input::placeholder {
+  color: rgba(115, 40, 148, 0.4);
+}
+
+.lock-input:focus {
+  border-color: var(--hot-pink);
+  background: #fffaf0;
+}
+
+.lock-btn {
+  margin-top: 8px;
+  padding: 6px 22px;
+  background: var(--hot-pink);
+  color: white;
+  border: none;
+  border-radius: 999px;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: all 0.25s ease;
+  box-shadow: 0 3px 0 var(--magenta);
+}
+
+.lock-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--magenta);
+}
+
+.lock-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--magenta);
+}
+
+.lock-error {
+  margin-top: 6px;
+  font-family: 'Kalam', cursive;
+  font-size: 12px;
+  font-style: italic;
+  color: var(--red);
+  min-height: 14px;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.lock-error.visible { opacity: 1; }
+
+.shake { animation: shake 0.45s; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(-50%) rotate(-2deg); }
+  20%, 60% { transform: translateX(calc(-50% - 8px)) rotate(-3deg); }
+  40%, 80% { transform: translateX(calc(-50% + 8px)) rotate(-1deg); }
+}
+
+/* ============ BACK COVER ============ */
+.back-cover {
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse at 70% 75%, #2a0a18 0%, transparent 55%),
+    radial-gradient(ellipse at 25% 20%, #1a1525 0%, transparent 50%),
+    #060606;
+  position: relative;
+  overflow: hidden;
+}
+
+.spiral-binding-right {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 38px;
+  z-index: 8;
+  background: linear-gradient(to left,
+    #050505 0%, #1a1a1a 45%, #0a0a0a 80%, transparent 100%);
+}
+
+.spiral-rings-right {
+  position: absolute;
+  right: 5px;
+  top: 14px;
+  bottom: 14px;
+  width: 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 9;
+}
+
+/* Pink/magenta corner top-left */
+.back-pink-corner-tl {
+  top: -8%;
+  left: -10%;
+  width: 38%;
+  height: 30%;
+  background: radial-gradient(circle at 30% 30%, var(--magenta) 0%, var(--hot-pink) 50%, transparent 80%);
+  border-radius: 50%;
+  z-index: 1;
+}
+
+/* Purple curve right side */
+.back-purple-curve-r {
+  top: 30%;
+  right: -12%;
+  width: 42%;
+  height: 35%;
+  background: radial-gradient(ellipse at 30% 50%, var(--purple) 0%, var(--purple-light) 60%, transparent 90%);
+  border-radius: 50%;
+  z-index: 1;
+  opacity: 0.85;
+}
+
+/* Blue spray top-center-right */
+.back-blue-spray-tr {
+  top: 3%;
+  right: 12%;
+  width: 38%;
+  height: 28%;
+  background: radial-gradient(ellipse 60% 70% at 40% 50%, rgba(180,224,250,0.55) 0%, rgba(180,224,250,0.2) 40%, transparent 70%);
+  filter: blur(6px);
+  z-index: 1;
+}
+
+/* Pink magenta bottom-left blob */
+.back-pink-bl {
+  bottom: 35%;
+  left: -10%;
+  width: 40%;
+  height: 25%;
+  background: radial-gradient(ellipse at 60% 50%, var(--magenta) 0%, var(--hot-pink) 40%, transparent 75%);
+  z-index: 1;
+}
+
+/* Halftone dots pattern */
+.back-halftone {
+  bottom: 38%;
+  left: -3%;
+  width: 50%;
+  height: 22%;
+  background-image: radial-gradient(circle, var(--hot-pink) 1.4px, transparent 1.6px);
+  background-size: 7px 7px;
+  -webkit-mask-image: radial-gradient(ellipse at 35% 60%, #000 0%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 35% 60%, #000 0%, transparent 75%);
+  z-index: 2;
+  opacity: 0.95;
+  transform: rotate(-4deg);
+}
+
+/* Yellow brushstroke */
+.back-yellow-brush {
+  top: 14%;
+  left: 4%;
+  width: 72%;
+  height: 18%;
+  transform: rotate(-4deg);
+  z-index: 2;
+}
+.back-yellow-brush svg { width: 100%; height: 100%; }
+
+/* "LOVE peace & KISS" repositioned for back */
+.back-bottom-text {
+  top: 32%;
+  left: 8%;
+  z-index: 4;
+  transform: rotate(-3deg);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.back-bottom-text .bt-love {
+  font-size: clamp(22px, 6.5vw, 30px);
+}
+.back-bottom-text .bt-peace {
+  font-size: clamp(20px, 6vw, 26px);
+}
+.back-bottom-text .bt-kiss {
+  font-size: clamp(20px, 6vw, 26px);
+}
+.back-bottom-text .bt-amp {
+  font-size: clamp(18px, 5vw, 22px);
+}
+
+/* Peace cloud sticker on back (cream/yellow) */
+.back-peace-cloud {
+  top: 22%;
+  right: 20%;
+  width: 28%;
+  z-index: 4;
+  transform: rotate(8deg);
+}
+
+/* Bottom info section (cream/white area with company info) */
+.info-section {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 38px;
+  height: 36%;
+  background: linear-gradient(to bottom, #f7e8c8 0%, #ead0a0 100%);
+  padding: 8px 12px 8px 12px;
+  z-index: 5;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #1a1a1a;
+  border-top: 1.5px solid rgba(0,0,0,0.3);
+  display: flex;
+  flex-direction: column;
+}
+
+.info-top-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.hecho-mx-logo {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.hecho-mx-icon {
+  width: 28px;
+  height: 28px;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.5px solid #000;
+}
+
+.hecho-mx-icon svg {
+  width: 90%;
+  height: 90%;
+}
+
+.hecho-mx-text {
+  font-size: 6px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #000;
+}
+
+.qr-code {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  background: white;
+  padding: 1px;
+  border: 0.5px solid rgba(0,0,0,0.2);
+}
+
+.qr-code svg { width: 100%; height: 100%; display: block; }
+
+.barcode-area {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  min-width: 0;
+}
+
+.clave-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 8px;
+  font-weight: bold;
+  color: #000;
+  margin-bottom: 1px;
+}
+
+.barcode-bars {
+  height: 18px;
+  background: white;
+  overflow: hidden;
+}
+.barcode-bars svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.barcode-numbers {
+  font-size: 6.5px;
+  text-align: center;
+  letter-spacing: 0.25em;
+  color: #000;
+  font-family: 'Courier New', monospace;
+  margin-top: 1px;
+}
+
+.info-text {
+  font-size: 6.5px;
+  line-height: 1.45;
+  color: #1a1a1a;
+  letter-spacing: 0.01em;
+}
+
+.f15-mark {
+  position: absolute;
+  bottom: 3px;
+  right: 6px;
+  font-size: 6px;
+  color: #555;
+  font-family: 'Courier New', monospace;
+}
+
+/* ============ INSIDE PAGES ============ */
+.inside-page {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  padding: 28px 28px 36px 60px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pink-light) transparent;
+}
+
+.inside-page::-webkit-scrollbar {
+  width: 6px;
+}
+.inside-page::-webkit-scrollbar-thumb {
+  background: var(--pink-light);
+  border-radius: 3px;
+}
+.inside-page::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.page-header {
+  font-family: 'Times New Roman', Times, serif;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--hot-pink);
+  text-align: right;
+  margin-bottom: 8px;
+  transform: rotate(-1deg);
+  letter-spacing: 0.05em;
+}
+
+.page-date {
+  font-family: 'Times New Roman', Times, serif;
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--purple);
+  margin-bottom: 14px;
+  text-align: right;
+  font-style: italic;
+}
+
+.page-content {
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--ink);
+  position: relative;
+}
+
+.page-content p {
+  margin-bottom: 10px;
+  text-align: justify;
+  text-indent: 1em;
+}
+
+.page-greeting {
+  font-family: 'Times New Roman', Times, serif;
+  font-weight: 700;
+  font-style: italic;
+  font-size: 26px;
+  color: var(--hot-pink);
+  margin-bottom: 14px;
+  line-height: 1;
+  text-align: left;
+}
+
+.page-signature {
+  margin-top: 20px;
+  text-align: right;
+}
+
+.signature-from {
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 16px;
+  color: var(--purple);
+  font-style: italic;
+}
+
+.signature-name {
+  font-family: 'Times New Roman', Times, serif;
+  font-weight: 700;
+  font-style: italic;
+  font-size: 24px;
+  color: var(--hot-pink);
+  line-height: 1;
+  margin-top: 4px;
+}
+
+/* Doodles in margins */
+.doodle {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+/* Page number */
+.page-number {
+  position: absolute;
+  bottom: 14px;
+  right: 22px;
+  font-family: 'Caveat', cursive;
+  font-size: 16px;
+  color: var(--purple);
+  font-style: italic;
+}
+
+/* ============ NAVIGATION ============ */
+.nav {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 16px;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease 1.4s;
+}
+
+.nav.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.nav-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--hot-pink);
+  border: 3px solid var(--yellow);
+  color: white;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--magenta), 0 6px 12px rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  font-family: 'Fredoka', sans-serif;
+}
+
+.nav-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--magenta), 0 8px 16px rgba(0,0,0,0.4);
+}
+
+.nav-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--magenta);
+}
+
+.nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: #888;
+  border-color: #ccc;
+  box-shadow: 0 2px 0 #555;
+}
+
+.nav-page {
+  align-self: center;
+  font-family: 'Times New Roman', Times, serif;
+  font-style: italic;
+  font-size: 16px;
+  color: var(--purple);
+  font-weight: 600;
+  min-width: 50px;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .book { max-width: 100%; }
+  .inside-page { padding: 28px 20px 28px 56px; }
+  .page-content { font-size: 16px; line-height: 28px; }
+  .page-greeting { font-size: 22px; }
+  .signature-name { font-size: 20px; }
+  .lock-sticker { padding: 12px 14px 14px; }
+  .lock-prompt { font-size: 12px; }
+  .lock-input { font-size: 15px; padding: 7px 8px; }
+}
+
+/* ============ BRACELET SEPARATOR ============ */
+.bracelet-separator {
+  position: absolute;
+  top: 50%;
+  left: 5%;
+  width: 78%;
+  max-width: 340px;
+  transform: translate(-50%, -50%) rotate(89deg);
+  transform-origin: center center;
+  transform-style: flat;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease 0.6s;
+}
+
+.bracelet-separator.visible {
+  opacity: 1;
+  animation: braceletSway 7s ease-in-out infinite;
+}
+
+@keyframes braceletSway {
+  0%, 100% { transform: translate(-50%, -50%) rotate(89deg); }
+  50% { transform: translate(-50%, -50%) rotate(91deg); }
+}
+
+.bracelet-separator svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(2px 6px 10px rgba(0,0,0,0.3));
+}
+
+@media (max-width: 480px) {
+  .bracelet-separator { max-width: 260px; left: 4%; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== BOOK ===================== -->
+<div class="book" id="book">
+
+  <!-- ===== PAGE 0: COVER ===== -->
+  <div class="page" data-page="0" style="z-index: 10">
+    <div class="face face-front">
+      <div class="cover">
+        <!-- Color blobs -->
+        <div class="deco-item pink-corner"></div>
+        <div class="deco-item pink-bottom"></div>
+        <div class="deco-item purple-curve"></div>
+
+        <!-- Spiral binding -->
+        <div class="spiral-binding"></div>
+        <div class="spiral-rings">
+          <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+          <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+          <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+          <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+          <div class="ring"></div><div class="ring"></div>
+        </div>
+
+        <!-- Decorations -->
+        <div class="deco">
+
+          <!-- Big peace sign top -->
+          <div class="deco-item" style="top: 6%; left: 22%; width: 70px; height: 70px; transform: rotate(-8deg);">
+            <svg viewBox="0 0 100 100" class="icon-peace">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="white" stroke-width="5" stroke-dasharray="3 3"/>
+              <line x1="50" y1="8" x2="50" y2="92" stroke="white" stroke-width="5" stroke-dasharray="3 3"/>
+              <line x1="50" y1="50" x2="22" y2="78" stroke="white" stroke-width="5" stroke-dasharray="3 3"/>
+              <line x1="50" y1="50" x2="78" y2="78" stroke="white" stroke-width="5" stroke-dasharray="3 3"/>
+            </svg>
+          </div>
+
+          <!-- Pink brushstroke (background of mid section) -->
+          <div class="deco-item brushstroke">
+            <svg viewBox="0 0 500 130" preserveAspectRatio="none">
+              <defs>
+                <filter id="rough">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="2"/>
+                  <feDisplacementMap in="SourceGraphic" scale="8"/>
+                </filter>
+              </defs>
+              <path d="M0,80 Q120,30 250,55 T500,40 L500,90 Q380,110 250,75 T0,100 Z"
+                    fill="#ff1f87" filter="url(#rough)" opacity="0.95"/>
+              <path d="M30,70 Q150,40 270,60 T490,50"
+                    stroke="#ff5fa8" stroke-width="3" fill="none" filter="url(#rough)" opacity="0.6"/>
+            </svg>
+          </div>
+
+          <!-- "love RULES" -->
+          <div class="deco-item love-rules">
+            <span class="love-text">love</span>
+            <span class="rules-text">RULES</span>
+          </div>
+
+          <!-- Peace cloud -->
+          <div class="deco-item peace-cloud">
+            <div class="cloud-shape">
+              <div class="peace-text">peace</div>
+              <span class="cloud-heart" style="top: 6px; left: 12px; color: var(--hot-pink); font-size: 14px;">♥</span>
+              <span class="cloud-heart" style="bottom: 4px; right: 8px; color: var(--hot-pink); font-size: 12px;">♥</span>
+            </div>
+          </div>
+
+          <!-- Layered hearts -->
+          <div class="deco-item" style="top: 16%; right: 18%; width: 52px; height: 48px; transform: rotate(8deg);">
+            <svg viewBox="0 0 100 90" class="icon-heart">
+              <path d="M50,82 C18,55 6,32 22,15 Q34,6 50,24 Q66,6 78,15 C94,32 82,55 50,82 Z" fill="#732894"/>
+              <path d="M50,72 C25,52 17,34 28,22 Q38,16 50,30 Q62,16 72,22 C83,34 75,52 50,72 Z" fill="#ff1f87"/>
+              <path d="M50,60 C35,48 30,36 36,30 Q44,26 50,34 Q56,26 64,30 C70,36 65,48 50,60 Z" fill="#fff03a"/>
+            </svg>
+          </div>
+
+          <!-- Small heart -->
+          <div class="deco-item" style="top: 38%; left: 45%; width: 28px; height: 26px; transform: rotate(-12deg); z-index: 5;">
+            <svg viewBox="0 0 100 90" class="icon-heart">
+              <path d="M50,82 C18,55 6,32 22,15 Q34,6 50,24 Q66,6 78,15 C94,32 82,55 50,82 Z" fill="#fff03a"/>
+              <path d="M50,72 C25,52 17,34 28,22 Q38,16 50,30 Q62,16 72,22 C83,34 75,52 50,72 Z" fill="#ff1f87"/>
+            </svg>
+          </div>
+
+          <!-- Flower 1 (purple/orange center, mid-left) -->
+          <div class="deco-item" style="top: 44%; left: 16%; width: 60px; height: 60px; transform: rotate(20deg);">
+            <svg viewBox="-50 -50 100 100">
+              <g>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#732894"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#732894" transform="rotate(45)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#732894" transform="rotate(90)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#732894" transform="rotate(135)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#732894" transform="rotate(180)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#732894" transform="rotate(225)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#732894" transform="rotate(270)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#732894" transform="rotate(315)"/>
+                <circle r="14" fill="#fff03a"/>
+                <circle r="7" fill="#ff8c1a"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Flower 2 (pink, top middle) -->
+          <div class="deco-item" style="top: 18%; left: 50%; width: 48px; height: 48px; transform: rotate(-10deg);">
+            <svg viewBox="-50 -50 100 100">
+              <g>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#ff1f87"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#ff1f87" transform="rotate(45)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#ff1f87" transform="rotate(90)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#ff1f87" transform="rotate(135)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#ff1f87" transform="rotate(180)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#ff1f87" transform="rotate(225)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#ff1f87" transform="rotate(270)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#ff1f87" transform="rotate(315)"/>
+                <circle r="13" fill="#fff03a"/>
+                <circle r="6" fill="#732894"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Flower 3 (orange, bottom-right) -->
+          <div class="deco-item" style="bottom: 28%; right: 8%; width: 46px; height: 46px; transform: rotate(15deg); z-index: 5;">
+            <svg viewBox="-50 -50 100 100">
+              <g>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#ff8c1a"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#ff8c1a" transform="rotate(45)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#ff8c1a" transform="rotate(90)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#ff8c1a" transform="rotate(135)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#ff8c1a" transform="rotate(180)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#ff8c1a" transform="rotate(225)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#ff8c1a" transform="rotate(270)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#ff8c1a" transform="rotate(315)"/>
+                <circle r="12" fill="#ff1f87"/>
+                <circle r="5" fill="#fff03a"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Small peace sign mid-left -->
+          <div class="deco-item" style="top: 47%; left: 8%; width: 32px; height: 32px; transform: rotate(15deg);">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="#ff8c1a" stroke-width="6"/>
+              <line x1="50" y1="8" x2="50" y2="92" stroke="#ff8c1a" stroke-width="6"/>
+              <line x1="50" y1="50" x2="22" y2="78" stroke="#ff8c1a" stroke-width="6"/>
+              <line x1="50" y1="50" x2="78" y2="78" stroke="#ff8c1a" stroke-width="6"/>
+            </svg>
+          </div>
+
+          <!-- Peace sign rhinestone bottom-right -->
+          <div class="deco-item" style="bottom: 32%; right: 24%; width: 44px; height: 44px; transform: rotate(-15deg); z-index: 5;">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="white" stroke-width="2"/>
+              <line x1="50" y1="10" x2="50" y2="90" stroke="white" stroke-width="2"/>
+              <line x1="50" y1="50" x2="22" y2="78" stroke="white" stroke-width="2"/>
+              <line x1="50" y1="50" x2="78" y2="78" stroke="white" stroke-width="2"/>
+              <!-- Rhinestone dots on circle -->
+              <circle cx="50" cy="8" r="2.5" fill="white"/>
+              <circle cx="74" cy="16" r="2.5" fill="white"/>
+              <circle cx="90" cy="36" r="2.5" fill="white"/>
+              <circle cx="92" cy="62" r="2.5" fill="white"/>
+              <circle cx="76" cy="84" r="2.5" fill="white"/>
+              <circle cx="50" cy="92" r="2.5" fill="white"/>
+              <circle cx="24" cy="84" r="2.5" fill="white"/>
+              <circle cx="8" cy="62" r="2.5" fill="white"/>
+              <circle cx="10" cy="36" r="2.5" fill="white"/>
+              <circle cx="26" cy="16" r="2.5" fill="white"/>
+              <!-- Inside dots -->
+              <circle cx="50" cy="30" r="2" fill="white"/>
+              <circle cx="50" cy="60" r="2" fill="white"/>
+              <circle cx="38" cy="70" r="2" fill="white"/>
+              <circle cx="62" cy="70" r="2" fill="white"/>
+            </svg>
+          </div>
+
+          <!-- Lips 1 -->
+          <div class="deco-item" style="top: 22%; right: 10%; width: 50px; height: 30px; transform: rotate(8deg);">
+            <svg viewBox="0 0 100 60" class="icon-lips">
+              <path d="M5,30 Q12,8 26,18 Q38,30 50,18 Q62,30 74,18 Q88,8 95,30 Q70,50 50,40 Q30,50 5,30 Z" fill="#e8002a"/>
+              <path d="M50,18 Q50,30 50,40" stroke="#a00020" stroke-width="1.2" opacity="0.4" fill="none"/>
+              <ellipse cx="22" cy="22" rx="3" ry="2" fill="rgba(255,255,255,0.6)"/>
+              <ellipse cx="78" cy="22" rx="3" ry="2" fill="rgba(255,255,255,0.6)"/>
+            </svg>
+          </div>
+
+          <!-- Lips 2 (bottom) -->
+          <div class="deco-item" style="bottom: 35%; right: 38%; width: 42px; height: 26px; transform: rotate(-12deg); z-index: 5;">
+            <svg viewBox="0 0 100 60" class="icon-lips">
+              <path d="M5,30 Q12,8 26,18 Q38,30 50,18 Q62,30 74,18 Q88,8 95,30 Q70,50 50,40 Q30,50 5,30 Z" fill="#e8002a"/>
+              <path d="M50,18 Q50,30 50,40" stroke="#a00020" stroke-width="1.2" opacity="0.4" fill="none"/>
+            </svg>
+          </div>
+
+          <!-- Star with rainbow trail -->
+          <div class="deco-item" style="top: 32%; right: 38%; width: 130px; height: 60px; z-index: 3;">
+            <svg viewBox="0 0 200 90">
+              <defs>
+                <linearGradient id="rainbow1" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0" stop-color="#e8002a"/>
+                  <stop offset="0.25" stop-color="#ff8c1a"/>
+                  <stop offset="0.5" stop-color="#fff03a"/>
+                  <stop offset="0.75" stop-color="#6bc850"/>
+                  <stop offset="1" stop-color="#ff1f87"/>
+                </linearGradient>
+              </defs>
+              <path d="M10,75 Q70,30 175,30" stroke="url(#rainbow1)" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <polygon points="170,12 178,32 200,32 182,46 190,68 170,54 150,68 158,46 140,32 162,32"
+                       fill="white" stroke="#80c8ed" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <!-- Rainbow circles (concentric) -->
+          <div class="deco-item" style="top: 8%; left: 56%; width: 28px; height: 28px;">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="48" fill="#e8002a"/>
+              <circle cx="50" cy="50" r="38" fill="#ff8c1a"/>
+              <circle cx="50" cy="50" r="28" fill="#fff03a"/>
+              <circle cx="50" cy="50" r="18" fill="#6bc850"/>
+              <circle cx="50" cy="50" r="8" fill="white"/>
+            </svg>
+          </div>
+
+          <div class="deco-item" style="top: 32%; left: 52%; width: 22px; height: 22px;">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="48" fill="#ff1f87"/>
+              <circle cx="50" cy="50" r="34" fill="#fff03a"/>
+              <circle cx="50" cy="50" r="20" fill="#80c8ed"/>
+              <circle cx="50" cy="50" r="8" fill="white"/>
+            </svg>
+          </div>
+
+          <!-- Small dots -->
+          <div class="deco-item" style="top: 8%; left: 38%;">
+            <span style="display: inline-block; width: 8px; height: 8px; background: #fff03a; border-radius: 50%; margin: 2px;"></span>
+            <span style="display: inline-block; width: 6px; height: 6px; background: #ff1f87; border-radius: 50%; margin: 2px;"></span>
+            <span style="display: inline-block; width: 8px; height: 8px; background: white; border-radius: 50%; margin: 2px;"></span>
+            <span style="display: inline-block; width: 6px; height: 6px; background: #80c8ed; border-radius: 50%; margin: 2px;"></span>
+          </div>
+
+          <!-- Splash dots on left -->
+          <div class="deco-item" style="top: 25%; left: 6%;">
+            <span style="display: block; width: 4px; height: 4px; background: white; border-radius: 50%; margin: 4px;"></span>
+            <span style="display: block; width: 6px; height: 6px; background: #80c8ed; border-radius: 50%; margin: 4px 8px;"></span>
+            <span style="display: block; width: 4px; height: 4px; background: white; border-radius: 50%; margin: 4px;"></span>
+          </div>
+
+          <!-- Bottom flowers cluster -->
+          <div class="deco-item" style="bottom: 6%; left: 8%; width: 36px; height: 36px; transform: rotate(-25deg);">
+            <svg viewBox="-50 -50 100 100">
+              <g>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#fff03a"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#fff03a" transform="rotate(60)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#fff03a" transform="rotate(120)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#fff03a" transform="rotate(180)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#fff03a" transform="rotate(240)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#fff03a" transform="rotate(300)"/>
+                <circle r="11" fill="#ff8c1a"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Tiny star -->
+          <div class="deco-item" style="bottom: 22%; left: 32%; width: 20px; height: 20px;">
+            <svg viewBox="0 0 100 100">
+              <polygon points="50,5 62,38 95,38 68,58 78,90 50,72 22,90 32,58 5,38 38,38" fill="white"/>
+            </svg>
+          </div>
+
+          <!-- Bottom text -->
+          <div class="deco-item bottom-text">
+            <span class="bt-love">LOVE</span>
+            <span class="bt-peace">peace</span>
+            <span class="bt-amp">&amp;</span>
+            <span class="bt-kiss">KISS</span>
+          </div>
+
+        </div>
+
+        <!-- LOCK STICKER -->
+        <div class="lock-sticker" id="lock-sticker">
+          <div class="lock-prompt">coloca una fecha importante</div>
+          <input
+            type="text"
+            class="lock-input"
+            id="lock-input"
+            placeholder="dd/mm"
+            autocomplete="off"
+            inputmode="numeric"
+            maxlength="5"
+          >
+          <button class="lock-btn" id="lock-btn">abrir ✦</button>
+          <div class="lock-error" id="lock-error">Sigue intentando</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="face face-back paper">
+      <div class="paper-holes">
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE 1 ===== -->
+  <div class="page" data-page="1" style="z-index: 9">
+    <div class="face face-front paper">
+      <div class="paper-holes">
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      </div>
+      <div class="inside-page">
+        <div class="page-content">
+          <p>No sé qué buscas, no sé quién eres ahora; solo sé que, si sigues recordando el pasado, difícilmente estés viviendo tu presente. Aún intento comprender a tu yo de entonces para que lo que hizo por mí haya valido la pena, y por eso te pido que no manches a tu yo de hoy con mis colores: la persona que adoraba ya no existe, y la que tú buscas tampoco.</p>
+          <p>No me debes nada; si esa es la razón por la que aún me miras, libérate. Y si me llevé conmigo algo que te era tan preciado, haré lo posible por devolvértelo; si no puedo, cargaré con ello para siempre.</p>
+          
+        </div>
+        <div class="page-number">— 1 —</div>
+      </div>
+    </div>
+    <div class="face face-back paper">
+      <div class="paper-holes">
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE 2 ===== -->
+  <div class="page" data-page="2" style="z-index: 8">
+    <div class="face face-front paper">
+      <div class="paper-holes">
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      </div>
+      <div class="inside-page">
+        <div class="page-content">
+          <p>Poco a poco voy aprendiendo lo que tanto querías enseñarme. Sabía que estabas por delante de mí, pero no cuánto: ¿alguna vez te alcanzaré? Aun así, tu amor me ha bastado para esta vida, e incluso para la siguiente, si es que hubiese otra.</p>
+          <p>Si es aprecio lo que sientes por mí, quedémonos gratas en silencio: no hace falta gritarlo. Me basta con saber que sigues con vida, que aún respiras en el mismo tiempo que yo; pensar que estás aquí es lo que me sostiene y lo que me permite seguir esforzándome sin sentirme una esclava.</p>
+          
+        </div>
+        <div class="page-number">— 2 —</div>
+      </div>
+    </div>
+    <div class="face face-back paper">
+      <div class="paper-holes">
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE 3 ===== -->
+  <div class="page" data-page="3" style="z-index: 7">
+    <div class="face face-front paper">
+      <div class="paper-holes">
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      </div>
+      <div class="inside-page">
+        <div class="page-content">
+          <p>Aun así, no te miento: quiero morir lejos de toda mirada, en un lugar oculto donde no puedan hallarme, donde mi carne se pudra y sea devorada hasta dejar solo los huesos. No sé si mi partida te causaría tristeza, pero, si alguna vez te sientes sola, a ti te daría mis coordenadas exactas: si quisieras verme, podrías encontrarme ahí. El cascarón que usé para vivir —prueba de que coexistí en el mismo tiempo que tú— será tu recompensa por haber esperado tanto. ¿Abrazarás mis huesos? Sabes cuánto odio ser tocada, y aun así, hasta el fondo de mis entrañas, solo quiero que sean tus manos las que me toquen.</p>
+          
+        </div>
+        <div class="page-number">— 3 —</div>
+      </div>
+    </div>
+    <div class="face face-back paper">
+      <div class="paper-holes">
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE 4 ===== -->
+  <div class="page" data-page="4" style="z-index: 6">
+    <div class="face face-front paper">
+      <div class="paper-holes">
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      </div>
+      <div class="inside-page">
+        <div class="page-content">
+          <p>¿Cuándo mis sueños se volvieron un consuelo por no poder estar junto a ti? Si me concedieran un deseo, ¿entregaría todo lo que fui, soy y seré por un solo minuto a tu lado? Y, sin embargo, el peldaño más débil se ha vuelto flexible: se tambalea, pero se niega a caer.</p>
+          <p>Si temes que llegue a olvidarte y por eso necesitas mirarme, ya no hace falta: no necesito tu presencia para seguir amándote y recordándote cada día. No quiero mover nada de lo que has tocado; no quiero que nadie entre a limpiar.</p>
+          
+        </div>
+        <div class="page-number">— 4 —</div>
+      </div>
+    </div>
+    <div class="face face-back paper">
+      <div class="paper-holes">
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE 5 ===== -->
+  <div class="page" data-page="5" style="z-index: 5">
+    <div class="face face-front paper">
+      <div class="paper-holes">
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      </div>
+      <div class="inside-page">
+        <div class="page-content">
+          <p>Conviví con los humanos y aprendí a apreciarlos: me recuerdan a ti en pequeños pedazos, y solo por ellos he comprendido lo que esperabas que aprendiera. Los atesoré por ti, aunque todos coinciden en que debería arrancarte de raíz. Y entonces me pregunto: si lograran borrar todas mis memorias, ¿sentiría que algo me falta?, ¿me sentiría incompleta sin ti?</p>
+          <p>Si existe alguien capaz de sentir tu amor a flor de piel, alguien que pueda disfrutarlo y ayudarte a encontrar la vida tranquila que deseas, tómalo y no mires atrás: avanza, y llegarás antes de lo que imaginas.</p>
+          
+        </div>
+        <div class="page-number">— 5 —</div>
+      </div>
+    </div>
+    <div class="face face-back paper">
+      <div class="paper-holes">
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE 6 ===== -->
+  <div class="page" data-page="6" style="z-index: 4">
+    <div class="face face-front paper">
+      <div class="paper-holes">
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      </div>
+      <div class="inside-page">
+        <div class="page-content">
+          <p>No soy tan arrogante como para decir o pensar &ldquo;¿es a mí a quien quieres?&rdquo;, &ldquo;¿quieres volver a mí?&rdquo;; mi cabeza no me lo permite. ¿Sigo sintiéndome inferior? Qué dolor. Por eso te pido, por favor, que no vuelvas: si lo hicieras, te mataría en el instante en que tus pies tocaran este lugar. Déjame adorarte a lo lejos y en secreto.</p>
+          <p>Lo cierto es que este sentimiento ha sobrepasado la obsesión o incluso el amor. Estoy segura que ya ni está dentro lo humano, no veas esto como si estuviese disfrutándolo en realidad estoy sufriendo, pero, Karina, ¿Por qué se siente como paz?</p>
+          <p>Yo ya he aceptado mi destino, ¿puedes aceptar el tuyo?</p>
+          
+        </div>
+        <div class="page-number">— 6 —</div>
+      </div>
+    </div>
+    <div class="face face-back paper">
+      <div class="paper-holes">
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PAGE 7: BACK COVER ===== -->
+  <div class="page" data-page="7" style="z-index: 2">
+    <div class="face face-front">
+      <div class="back-cover">
+        <!-- Color blobs -->
+        <div class="deco-item back-pink-corner-tl"></div>
+        <div class="deco-item back-purple-curve-r"></div>
+        <div class="deco-item back-blue-spray-tr"></div>
+        <div class="deco-item back-pink-bl"></div>
+        <div class="deco-item back-halftone"></div>
+
+        <!-- Spiral binding on RIGHT -->
+        <div class="spiral-binding-right"></div>
+        <div class="spiral-rings-right">
+          <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+          <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+          <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+          <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+        </div>
+
+        <!-- Decorations -->
+        <div class="deco">
+
+          <!-- Yellow brushstroke (instead of pink) -->
+          <div class="deco-item back-yellow-brush">
+            <svg viewBox="0 0 500 130" preserveAspectRatio="none">
+              <path d="M0,80 Q120,30 250,55 T500,40 L500,90 Q380,110 250,75 T0,100 Z"
+                    fill="#fff03a" opacity="0.95"/>
+              <path d="M30,70 Q150,40 270,60 T490,50"
+                    stroke="#ffea00" stroke-width="3" fill="none" opacity="0.6"/>
+            </svg>
+          </div>
+
+          <!-- Tiny white circle with pink peace sign top-left corner -->
+          <div class="deco-item" style="top: 2%; left: 6%; width: 32px; height: 32px; z-index: 5;">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="46" fill="white" stroke="#ff1f87" stroke-width="2"/>
+              <circle cx="50" cy="50" r="32" fill="none" stroke="#ff1f87" stroke-width="3"/>
+              <line x1="50" y1="20" x2="50" y2="80" stroke="#ff1f87" stroke-width="3"/>
+              <line x1="50" y1="50" x2="30" y2="70" stroke="#ff1f87" stroke-width="3"/>
+              <line x1="50" y1="50" x2="70" y2="70" stroke="#ff1f87" stroke-width="3"/>
+              <!-- Rhinestone dots -->
+              <circle cx="50" cy="14" r="1.6" fill="#ff1f87"/>
+              <circle cx="74" cy="22" r="1.6" fill="#ff1f87"/>
+              <circle cx="86" cy="42" r="1.6" fill="#ff1f87"/>
+              <circle cx="86" cy="60" r="1.6" fill="#ff1f87"/>
+              <circle cx="74" cy="80" r="1.6" fill="#ff1f87"/>
+              <circle cx="26" cy="80" r="1.6" fill="#ff1f87"/>
+              <circle cx="14" cy="60" r="1.6" fill="#ff1f87"/>
+              <circle cx="14" cy="42" r="1.6" fill="#ff1f87"/>
+              <circle cx="26" cy="22" r="1.6" fill="#ff1f87"/>
+            </svg>
+          </div>
+
+          <!-- Big rhinestone peace sign top-right (orange/colorful) -->
+          <div class="deco-item" style="top: 6%; right: 25%; width: 56px; height: 56px; transform: rotate(15deg); z-index: 4;">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="44" fill="none" stroke="#ff8c1a" stroke-width="6"/>
+              <line x1="50" y1="8" x2="50" y2="92" stroke="#ff8c1a" stroke-width="6"/>
+              <line x1="50" y1="50" x2="22" y2="78" stroke="#ff8c1a" stroke-width="6"/>
+              <line x1="50" y1="50" x2="78" y2="78" stroke="#ff8c1a" stroke-width="6"/>
+              <!-- Rhinestone dots -->
+              <circle cx="50" cy="6" r="2" fill="white"/>
+              <circle cx="74" cy="14" r="2" fill="white"/>
+              <circle cx="92" cy="36" r="2" fill="white"/>
+              <circle cx="94" cy="60" r="2" fill="white"/>
+              <circle cx="78" cy="86" r="2" fill="white"/>
+              <circle cx="22" cy="86" r="2" fill="white"/>
+              <circle cx="6" cy="60" r="2" fill="white"/>
+              <circle cx="8" cy="36" r="2" fill="white"/>
+              <circle cx="26" cy="14" r="2" fill="white"/>
+              <!-- Inside dots -->
+              <circle cx="50" cy="28" r="1.5" fill="white"/>
+              <circle cx="36" cy="68" r="1.5" fill="white"/>
+              <circle cx="64" cy="68" r="1.5" fill="white"/>
+            </svg>
+          </div>
+
+          <!-- Flower 1 (purple) top middle -->
+          <div class="deco-item" style="top: 4%; left: 26%; width: 38px; height: 38px; transform: rotate(-15deg);">
+            <svg viewBox="-50 -50 100 100">
+              <g>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#732894"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#732894" transform="rotate(60)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#732894" transform="rotate(120)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#732894" transform="rotate(180)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#732894" transform="rotate(240)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#732894" transform="rotate(300)"/>
+                <circle r="12" fill="#fff03a"/>
+                <circle r="6" fill="#ff1f87"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Flower 2 (yellow with pink center) top mid-left -->
+          <div class="deco-item" style="top: 9%; left: 38%; width: 32px; height: 32px; transform: rotate(20deg);">
+            <svg viewBox="-50 -50 100 100">
+              <g>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#fff03a"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#fff03a" transform="rotate(60)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#fff03a" transform="rotate(120)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#fff03a" transform="rotate(180)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#fff03a" transform="rotate(240)"/>
+                <ellipse cx="0" cy="-26" rx="11" ry="18" fill="#fff03a" transform="rotate(300)"/>
+                <circle r="11" fill="#ff1f87"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Flower 3 small purple top-left area -->
+          <div class="deco-item" style="top: 5%; left: 20%; width: 26px; height: 26px;">
+            <svg viewBox="-50 -50 100 100">
+              <g>
+                <ellipse cx="0" cy="-26" rx="10" ry="16" fill="#a64db5"/>
+                <ellipse cx="0" cy="-26" rx="10" ry="16" fill="#a64db5" transform="rotate(72)"/>
+                <ellipse cx="0" cy="-26" rx="10" ry="16" fill="#a64db5" transform="rotate(144)"/>
+                <ellipse cx="0" cy="-26" rx="10" ry="16" fill="#a64db5" transform="rotate(216)"/>
+                <ellipse cx="0" cy="-26" rx="10" ry="16" fill="#a64db5" transform="rotate(288)"/>
+                <circle r="9" fill="#fff03a"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Lips on yellow brushstroke -->
+          <div class="deco-item" style="top: 17%; left: 20%; width: 38px; height: 24px; transform: rotate(-10deg); z-index: 3;">
+            <svg viewBox="0 0 100 60">
+              <path d="M5,30 Q12,8 26,18 Q38,30 50,18 Q62,30 74,18 Q88,8 95,30 Q70,50 50,40 Q30,50 5,30 Z" fill="#e8002a"/>
+              <ellipse cx="22" cy="22" rx="3" ry="2" fill="rgba(255,255,255,0.6)"/>
+            </svg>
+          </div>
+
+          <!-- Star with pink rainbow trail (center) -->
+          <div class="deco-item" style="top: 18%; right: 12%; width: 110px; height: 50px; z-index: 3;">
+            <svg viewBox="0 0 200 90">
+              <defs>
+                <linearGradient id="rainbowBack" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0" stop-color="#ff1f87" stop-opacity="0"/>
+                  <stop offset="0.5" stop-color="#ff1f87" stop-opacity="0.85"/>
+                  <stop offset="1" stop-color="#ff1f87"/>
+                </linearGradient>
+              </defs>
+              <path d="M10,68 Q70,28 175,30" stroke="url(#rainbowBack)" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <polygon points="170,12 178,32 200,32 182,46 190,68 170,54 150,68 158,46 140,32 162,32"
+                       fill="white" stroke="#80c8ed" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <!-- Purple star middle area -->
+          <div class="deco-item" style="top: 32%; left: 22%; width: 38px; height: 38px; opacity: 0.85; z-index: 3;">
+            <svg viewBox="0 0 100 100">
+              <polygon points="50,5 62,38 95,38 68,58 78,90 50,72 22,90 32,58 5,38 38,38" fill="#732894"/>
+              <polygon points="50,18 58,40 80,40 62,54 70,76 50,62 30,76 38,54 20,40 42,40" fill="#fff03a"/>
+            </svg>
+          </div>
+
+          <!-- "LOVE peace & KISS" -->
+          <div class="deco-item back-bottom-text">
+            <span class="bt-love">LOVE</span>
+            <span class="bt-peace">peace</span>
+            <span class="bt-amp">&amp;</span>
+            <span class="bt-kiss">KISS</span>
+          </div>
+
+          <!-- Peace cloud sticker (cream colored) -->
+          <div class="deco-item back-peace-cloud">
+            <div class="cloud-shape" style="background: #f0e8b8;">
+              <div class="peace-text" style="color: var(--hot-pink); font-style: italic;">peace</div>
+              <span class="cloud-heart" style="top: 4px; left: 10px; color: var(--hot-pink); font-size: 12px;">♥</span>
+              <span class="cloud-heart" style="bottom: 4px; right: 8px; color: var(--hot-pink); font-size: 11px;">♥</span>
+            </div>
+          </div>
+
+          <!-- Small flower bottom-left over halftone -->
+          <div class="deco-item" style="bottom: 42%; left: 8%; width: 28px; height: 28px; transform: rotate(15deg); z-index: 3;">
+            <svg viewBox="-50 -50 100 100">
+              <g>
+                <ellipse cx="0" cy="-26" rx="10" ry="16" fill="#ff8c1a"/>
+                <ellipse cx="0" cy="-26" rx="10" ry="16" fill="#ff8c1a" transform="rotate(72)"/>
+                <ellipse cx="0" cy="-26" rx="10" ry="16" fill="#ff8c1a" transform="rotate(144)"/>
+                <ellipse cx="0" cy="-26" rx="10" ry="16" fill="#ff8c1a" transform="rotate(216)"/>
+                <ellipse cx="0" cy="-26" rx="10" ry="16" fill="#ff8c1a" transform="rotate(288)"/>
+                <circle r="9" fill="#fff03a"/>
+                <circle r="4" fill="#ff1f87"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Tiny heart (above info section) -->
+          <div class="deco-item" style="bottom: 40%; left: 30%; width: 22px; height: 20px; transform: rotate(-10deg); z-index: 3;">
+            <svg viewBox="0 0 100 90">
+              <path d="M50,82 C18,55 6,32 22,15 Q34,6 50,24 Q66,6 78,15 C94,32 82,55 50,82 Z" fill="#ff1f87"/>
+              <path d="M50,72 C25,52 17,34 28,22 Q38,16 50,30 Q62,16 72,22 C83,34 75,52 50,72 Z" fill="#fff03a"/>
+            </svg>
+          </div>
+
+          <!-- Mini peace sign bottom area -->
+          <div class="deco-item" style="bottom: 42%; right: 20%; width: 26px; height: 26px; transform: rotate(-10deg); z-index: 3;">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="#fff03a" stroke-width="7"/>
+              <line x1="50" y1="8" x2="50" y2="92" stroke="#fff03a" stroke-width="7"/>
+              <line x1="50" y1="50" x2="22" y2="78" stroke="#fff03a" stroke-width="7"/>
+              <line x1="50" y1="50" x2="78" y2="78" stroke="#fff03a" stroke-width="7"/>
+            </svg>
+          </div>
+
+          <!-- Lips small bottom area -->
+          <div class="deco-item" style="bottom: 38%; right: 35%; width: 30px; height: 18px; transform: rotate(8deg); z-index: 3;">
+            <svg viewBox="0 0 100 60">
+              <path d="M5,30 Q12,8 26,18 Q38,30 50,18 Q62,30 74,18 Q88,8 95,30 Q70,50 50,40 Q30,50 5,30 Z" fill="#e8002a"/>
+            </svg>
+          </div>
+
+          <!-- Tiny stars/dots scattered -->
+          <div class="deco-item" style="top: 28%; right: 30%; width: 14px; height: 14px;">
+            <svg viewBox="0 0 100 100">
+              <polygon points="50,10 60,40 92,40 66,58 76,88 50,70 24,88 34,58 8,40 40,40" fill="white"/>
+            </svg>
+          </div>
+
+          <!-- Flower bottom right (above info) -->
+          <div class="deco-item" style="bottom: 38%; right: 8%; width: 32px; height: 32px; transform: rotate(-20deg); z-index: 3;">
+            <svg viewBox="-50 -50 100 100">
+              <g>
+                <ellipse cx="0" cy="-26" rx="10" ry="16" fill="#ff1f87"/>
+                <ellipse cx="0" cy="-26" rx="10" ry="16" fill="#ff1f87" transform="rotate(60)"/>
+                <ellipse cx="0" cy="-26" rx="10" ry="16" fill="#ff1f87" transform="rotate(120)"/>
+                <ellipse cx="0" cy="-26" rx="10" ry="16" fill="#ff1f87" transform="rotate(180)"/>
+                <ellipse cx="0" cy="-26" rx="10" ry="16" fill="#ff1f87" transform="rotate(240)"/>
+                <ellipse cx="0" cy="-26" rx="10" ry="16" fill="#ff1f87" transform="rotate(300)"/>
+                <circle r="10" fill="#fff03a"/>
+              </g>
+            </svg>
+          </div>
+
+        </div>
+
+        <!-- Bottom info section (white area) -->
+        <div class="info-section">
+          <div class="info-top-row">
+            <!-- HECHO EN MEXICO logo -->
+            <div class="hecho-mx-logo">
+              <div class="hecho-mx-icon">
+                <svg viewBox="0 0 100 100">
+                  <!-- Stylized eagle/triangle silhouette -->
+                  <polygon points="20,80 50,15 80,80" fill="white" stroke="#000" stroke-width="3"/>
+                  <path d="M 35,70 L 40,50 Q 50,40 60,50 L 65,70 Z M 50,46 L 55,38 Q 50,30 45,38 Z"
+                        fill="#000"/>
+                  <ellipse cx="50" cy="60" rx="6" ry="3" fill="#000"/>
+                </svg>
+              </div>
+              <div class="hecho-mx-text">HECHO<br/>EN<br/>MÉXICO</div>
+            </div>
+
+            <!-- QR code (stylized green) -->
+            <div class="qr-code"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAAEsCAIAAAD2HxkiAAAGQklEQVR42u3d0XKbSBBAUZHi/39ZeXDF5XIkErVb3T1wztNWspEA6YZxhoHtfr/fgD6/HAIQIYgQECGIEBAhiBAQIYgQECGIEBAhiBAQIYgQECGIEBAhiBAQIYgQeI8964W2bVtx/3NvNhc4CAcbkHtIY3v6bBvaj9uZvjzOhGA4CiIERAgiBEQIIgQa7AXv0f7gp9g0VGCK7NlvxTYgd2bvYBsCe5R73M735XEmBMNRQIQgQkCEIEJAhCBC4NDe+N7p06A1E7uLrkA9385OWPTsTAiGo4AIQYSACEGEgAhBhEDI7hAkyl1ZH1iiXnb9Q/sk/pkumfh1+gD8LWBPReivRnuKnwmdBBAhIELDUUSI4SgiBBFiOMp3JutfHvXlNpA7jx8bxE5+yrczISBCECEgQhAhIEIQISBCOKPOyfrh10DmPnu9/SDEnlk/2WmuoXUmBBGCCAERgggBEYIIARH+y8Fk16JrSS2B9U3Yl/ueTT76sRvXv/qnjnczdwq75oqF9I97rQ4NR0GEvMgtD0WIHyMRoTMhIgREaDiKCAERwhmGNn7K7x0oDr+fvK+HMyGIEBAhiBAQIYgQECGIEHiDoSvra5aH36ruaR+bds99tbLPNLDZsSsWaq5zKLhcwZlwPa5iMRwFRAgiBEQIIgRECCeQNk/YPhkYe6PcKcSyGbzhS4F7P+7h2+BMCCIERAgiBEQIIgRECCIEEifrJ0yDjr0Bduzg5E67l83vL/q8msYHgzsTguEoiBAQIYgQECGIEBAhXE/a47JrVtbn3sr6VnUn6fTNrvmAJmxb7JAmbl7B7dudCVnSmW5DLkIQIYgQECGIEBAhiBBosBXMtwTWLE++n/yEOfTc6xxqDkL7g6/TD6kzIRiOAiIEEQIiBBECIoSFbY3TI7lTZGVrbdPVTDy2r46t/PLUfOIXXdR7sNuBI+Ip6rdlV8da1AuIEEQIiBBECIgQRAgMjnDbtvD06N8TQcdTQ8dv9PB3P37x82U//uPnE1CN66RfOtrbH/f7/Z/b/PWVw+/+9//w8SvPPp2DF3z1e/Xt1b7t8qtftuRPs+A2+InXuIQjDLxR4o39J+zp5IPQvm25X2zDUTAcbXKm65jsqQgZbch154gQRIjhKCIEEeJnQi4WYeLsraL8TTRlX2b+gDH85vAr7mnu5rVvQOz4tF9SYjgKhqOACEGEgAhBhIAIQYS8gan/JT+1xpX1E75/vc+BWDebmsfc32Y/6d5kfU/qYDgKIgRECCIERAgiBFLsBe+ROHt2PA+x4qLewO5UTi3WbEPZpzBzHsuZcD1mRA1HaebaNBECIjQcRYSACEGEgAjhBPbG9y6boi2bWa7ZgHRjL0uYcOjcgRsMRwERgggBEYIIARGCCIE3qJisT1ydnX6b7dy54NxHLk9+knbuTQzSd2etJZfOhCBCECEgQhAhIEIQISBCuJ7O2+AHDH/kcu6TohfVfh+D24wnCDgTguEoIEIQISBCECEgQhht85yt5g9gwG3Ih6/QDWxAzR65AzeLucLT50UIIgRECCIERAgiBEQIy0hb1LvWPY8/tc/qtt8dfMLHGriQIH3DGicenQlZksl6QIQgQkCEIEJAhCBC4Ef2mrd5OKuzbQ/W9X/84sPfuv2Zov32W5/ztgevNvkzSN/Ih8fhfzbj2Ut9/VDecTDLlvbfXr9L+rO9zrxLQNZrld2moX3bcq+YmXDlR80FK+lfg9zNTvwjhqPgZ0JAhCBCQIQgQkCEsIC98b3PtDg6vKfpE5UTZvBqPu7AewUmbAsOjjPhejw+xHAUECGIEBAhiBAQIYgQ+KndISgw+Rb0sW3IXaZ8slv0X/dMaAobw1Hg2hEu+lgocCYEEYIIARGCCKHPxf9RzWR95jej7HbuuZOi7Xfg3rYtd2F74+20nQnBcBQQIYgQECGIsJ5VFIiwmQu4ESEQ0TlZv+gAsuxW6rHV64H3yv0jz7at8qkHk28I4Exo4I3hKFcdQSBCECEgQhAhIEIQIfDVlvXv3YtOXuWuhU9chz5hT5O/atmr2nM/CCvrwXAUECGIEBAhiBAQIVzLZl0MOBOCCAERgggBEYIIARGCCAERgggBEYIIARGCCAERgggBEYIIARGCCAERwin9BtHr2J9Wk//3AAAAAElFTkSuQmCC" alt="QR" style="width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;"/></div>
+
+            <!-- Barcode area -->
+            <div class="barcode-area">
+              <div class="clave-row">
+                <span></span>
+                <span>CLAVE 8445</span>
+              </div>
+              <div class="barcode-bars"><svg viewBox="0 0 598.0 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%">
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="0.0" y="0" width="4.0" height="100" fill="#000"/><rect x="6.0" y="0" width="2.0" height="100" fill="#000"/><rect x="12.0" y="0" width="2.0" height="100" fill="#000"/><rect x="22.0" y="0" width="4.0" height="100" fill="#000"/><rect x="28.0" y="0" width="6.0" height="100" fill="#000"/><rect x="40.0" y="0" width="2.0" height="100" fill="#000"/><rect x="44.0" y="0" width="2.0" height="100" fill="#000"/><rect x="48.0" y="0" width="4.0" height="100" fill="#000"/><rect x="56.0" y="0" width="2.0" height="100" fill="#000"/><rect x="66.0" y="0" width="4.0" height="100" fill="#000"/><rect x="72.0" y="0" width="4.0" height="100" fill="#000"/><rect x="80.0" y="0" width="4.0" height="100" fill="#000"/><rect x="88.0" y="0" width="2.0" height="100" fill="#000"/><rect x="94.0" y="0" width="2.0" height="100" fill="#000"/><rect x="98.0" y="0" width="4.0" height="100" fill="#000"/><rect x="110.0" y="0" width="8.0" height="100" fill="#000"/><rect x="120.0" y="0" width="6.0" height="100" fill="#000"/><rect x="128.0" y="0" width="2.0" height="100" fill="#000"/><rect x="132.0" y="0" width="2.0" height="100" fill="#000"/><rect x="140.0" y="0" width="8.0" height="100" fill="#000"/><rect x="150.0" y="0" width="2.0" height="100" fill="#000"/><rect x="154.0" y="0" width="2.0" height="100" fill="#000"/><rect x="158.0" y="0" width="4.0" height="100" fill="#000"/><rect x="166.0" y="0" width="6.0" height="100" fill="#000"/><rect x="176.0" y="0" width="4.0" height="100" fill="#000"/><rect x="182.0" y="0" width="4.0" height="100" fill="#000"/><rect x="190.0" y="0" width="4.0" height="100" fill="#000"/><rect x="198.0" y="0" width="2.0" height="100" fill="#000"/><rect x="204.0" y="0" width="8.0" height="100" fill="#000"/><rect x="214.0" y="0" width="2.0" height="100" fill="#000"/><rect x="220.0" y="0" width="2.0" height="100" fill="#000"/><rect x="224.0" y="0" width="4.0" height="100" fill="#000"/><rect x="232.0" y="0" width="2.0" height="100" fill="#000"/><rect x="242.0" y="0" width="4.0" height="100" fill="#000"/><rect x="248.0" y="0" width="4.0" height="100" fill="#000"/><rect x="256.0" y="0" width="4.0" height="100" fill="#000"/><rect x="264.0" y="0" width="2.0" height="100" fill="#000"/><rect x="270.0" y="0" width="2.0" height="100" fill="#000"/><rect x="274.0" y="0" width="4.0" height="100" fill="#000"/><rect x="286.0" y="0" width="8.0" height="100" fill="#000"/><rect x="296.0" y="0" width="6.0" height="100" fill="#000"/><rect x="304.0" y="0" width="2.0" height="100" fill="#000"/><rect x="308.0" y="0" width="2.0" height="100" fill="#000"/><rect x="316.0" y="0" width="8.0" height="100" fill="#000"/><rect x="326.0" y="0" width="2.0" height="100" fill="#000"/><rect x="330.0" y="0" width="4.0" height="100" fill="#000"/><rect x="336.0" y="0" width="4.0" height="100" fill="#000"/><rect x="344.0" y="0" width="4.0" height="100" fill="#000"/><rect x="352.0" y="0" width="2.0" height="100" fill="#000"/><rect x="362.0" y="0" width="2.0" height="100" fill="#000"/><rect x="368.0" y="0" width="4.0" height="100" fill="#000"/><rect x="374.0" y="0" width="2.0" height="100" fill="#000"/><rect x="378.0" y="0" width="4.0" height="100" fill="#000"/><rect x="386.0" y="0" width="2.0" height="100" fill="#000"/><rect x="396.0" y="0" width="8.0" height="100" fill="#000"/><rect x="406.0" y="0" width="6.0" height="100" fill="#000"/><rect x="414.0" y="0" width="2.0" height="100" fill="#000"/><rect x="418.0" y="0" width="2.0" height="100" fill="#000"/><rect x="424.0" y="0" width="2.0" height="100" fill="#000"/><rect x="428.0" y="0" width="4.0" height="100" fill="#000"/><rect x="440.0" y="0" width="2.0" height="100" fill="#000"/><rect x="444.0" y="0" width="8.0" height="100" fill="#000"/><rect x="456.0" y="0" width="2.0" height="100" fill="#000"/><rect x="462.0" y="0" width="2.0" height="100" fill="#000"/><rect x="472.0" y="0" width="4.0" height="100" fill="#000"/><rect x="478.0" y="0" width="2.0" height="100" fill="#000"/><rect x="484.0" y="0" width="2.0" height="100" fill="#000"/><rect x="490.0" y="0" width="2.0" height="100" fill="#000"/><rect x="494.0" y="0" width="4.0" height="100" fill="#000"/><rect x="506.0" y="0" width="2.0" height="100" fill="#000"/><rect x="516.0" y="0" width="2.0" height="100" fill="#000"/><rect x="522.0" y="0" width="4.0" height="100" fill="#000"/><rect x="528.0" y="0" width="2.0" height="100" fill="#000"/><rect x="536.0" y="0" width="8.0" height="100" fill="#000"/><rect x="546.0" y="0" width="2.0" height="100" fill="#000"/><rect x="550.0" y="0" width="4.0" height="100" fill="#000"/><rect x="556.0" y="0" width="2.0" height="100" fill="#000"/><rect x="564.0" y="0" width="6.0" height="100" fill="#000"/><rect x="572.0" y="0" width="4.0" height="100" fill="#000"/><rect x="582.0" y="0" width="6.0" height="100" fill="#000"/><rect x="590.0" y="0" width="2.0" height="100" fill="#000"/><rect x="594.0" y="0" width="4.0" height="100" fill="#000"/>
+</svg></div>
+              <div class="barcode-numbers">7 501015 184455</div>
+            </div>
+          </div>
+
+          <div class="info-text">
+            LIBRETA 100 Hojas 10.5 X 14 cm Papel Bond (56 g/m²)<br>
+            HECHO EN MÉXICO POR: PRODUCTOS DIETRIX, S.A. DE C.V.<br>
+            AV. VASCO DE QUIROGA NO. 1836, PISO 4 COL. SANTA FE<br>
+            C.P. 01210, DEL. ÁLVARO OBREGÓN, MÉXICO D.F.<br>
+            ATENCIÓN AL CLIENTE D.F. Y ÁREA METROPOLITANA 5570 4235<br>
+            DEL INTERIOR DE LA REPÚBLICA 01800 7176 491<br>
+            E-MAIL: ventas@dietrix.com.mx &nbsp;&nbsp; www.dietrix.com
+          </div>
+          <div class="f15-mark">F15</div>
+        </div>
+      </div>
+    </div>
+    <div class="face face-back paper">
+      <div class="paper-holes">
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+        <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== BRACELET SEPARATOR ===================== -->
+<div class="bracelet-separator" id="bracelet">
+  <svg viewBox="0 95 700 130" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <!-- Silver gradient for chain & clasp -->
+      <linearGradient id="silverChain" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#fafafa"/>
+        <stop offset="30%" stop-color="#d0d0d0"/>
+        <stop offset="55%" stop-color="#7a7a7a"/>
+        <stop offset="80%" stop-color="#a8a8a8"/>
+        <stop offset="100%" stop-color="#5a5a5a"/>
+      </linearGradient>
+
+      <!-- Polished silver heart pendant gradient -->
+      <radialGradient id="heartGrad" cx="35%" cy="28%" r="85%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="15%" stop-color="#e8e8e8"/>
+        <stop offset="40%" stop-color="#9a9a9a"/>
+        <stop offset="65%" stop-color="#4a4a4a"/>
+        <stop offset="90%" stop-color="#2a2a2a"/>
+        <stop offset="100%" stop-color="#1a1a1a"/>
+      </radialGradient>
+
+      <!-- Lobster clasp body gradient -->
+      <linearGradient id="claspBody" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#e8e8e8"/>
+        <stop offset="40%" stop-color="#a0a0a0"/>
+        <stop offset="60%" stop-color="#5a5a5a"/>
+        <stop offset="100%" stop-color="#3a3a3a"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Soft contact shadow on the page below -->
+    <ellipse cx="350" cy="190" rx="290" ry="14" fill="#000" opacity="0.12"/>
+
+    <!-- ============ FRAYED ENDS (LEFT TASSEL) ============ -->
+    <g transform="translate(95, 140)">
+      <!-- Many thin diverging strands fanning outward -->
+      <path d="M5,-2 Q-25,-18 -65,-22" stroke="#c20020" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.95"/>
+      <path d="M3,-5 Q-20,-22 -55,-30" stroke="#e0002a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M2,1 Q-30,-8 -72,-12" stroke="#a00018" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M0,3 Q-35,2 -75,-2" stroke="#d80028" stroke-width="1.7" fill="none" stroke-linecap="round" opacity="0.95"/>
+      <path d="M2,5 Q-32,8 -78,8" stroke="#0a0a22" stroke-width="1.4" fill="none" stroke-linecap="round" opacity="0.9"/>
+      <path d="M3,7 Q-28,14 -68,18" stroke="#b80020" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M2,10 Q-30,20 -65,28" stroke="#1a1530" stroke-width="1.4" fill="none" stroke-linecap="round" opacity="0.85"/>
+      <path d="M5,12 Q-25,24 -58,34" stroke="#d00026" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M4,-8 Q-12,-22 -45,-32" stroke="#f00030" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.85"/>
+      <path d="M0,15 Q-22,28 -52,40" stroke="#900015" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M3,-3 Q-15,-12 -42,-15" stroke="#ff2040" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="0.7"/>
+      <path d="M2,8 Q-18,16 -48,22" stroke="#080820" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.75"/>
+      <path d="M1,4 Q-12,9 -38,14" stroke="#c80024" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.85"/>
+      <path d="M3,11 Q-15,20 -42,30" stroke="#a00018" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="0.8"/>
+      <!-- A few extra short fibers -->
+      <path d="M0,-1 Q-8,-4 -22,-8" stroke="#e8002a" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.7"/>
+      <path d="M2,6 Q-10,8 -28,10" stroke="#1a1530" stroke-width="1" fill="none" stroke-linecap="round" opacity="0.7"/>
+    </g>
+
+    <!-- Small knot/binding where threads meet the cord -->
+    <ellipse cx="98" cy="143" rx="9" ry="11" fill="#1a1530" opacity="0.65"/>
+    <ellipse cx="100" cy="142" rx="7" ry="9" fill="#a00018" opacity="0.85"/>
+
+    <!-- ============ BRAIDED CORD (MAIN BODY) ============ -->
+    <g transform="translate(105, 145)">
+      <!-- Multiple intertwining strands creating a braided look -->
+      <!-- Top weave: red -->
+      <path d="M0,0 C25,-9 50,7 75,-3 C100,-13 125,5 150,-5 C175,-13 200,3 225,-5 C250,-12 275,3 300,-3 C325,-11 350,5 375,-3 C395,-9 410,2 420,-2"
+            stroke="#d80028" stroke-width="3.2" fill="none" stroke-linecap="round" opacity="0.95"/>
+      <!-- Top weave: bright red highlight -->
+      <path d="M0,-2 C25,-11 50,5 75,-5 C100,-15 125,3 150,-7 C175,-15 200,1 225,-7 C250,-14 275,1 300,-5 C325,-13 350,3 375,-5 C395,-11 410,0 420,-4"
+            stroke="#f00034" stroke-width="1.4" fill="none" stroke-linecap="round" opacity="0.7"/>
+      <!-- Middle weave: navy -->
+      <path d="M0,3 C25,11 50,-3 75,9 C100,17 125,3 150,13 C175,21 200,5 225,13 C250,19 275,3 300,11 C325,19 350,3 375,11 C395,17 410,7 420,9"
+            stroke="#1a1530" stroke-width="2.6" fill="none" stroke-linecap="round" opacity="0.9"/>
+      <!-- Middle weave: navy darker -->
+      <path d="M0,5 C25,13 50,-1 75,11 C100,19 125,5 150,15 C175,23 200,7 225,15 C250,21 275,5 300,13 C325,21 350,5 375,13 C395,19 410,9 420,11"
+            stroke="#080820" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.85"/>
+      <!-- Lower weave: red dark -->
+      <path d="M0,7 C25,-1 50,13 75,5 C100,-3 125,15 150,7 C175,-1 200,13 225,7 C250,-1 275,13 300,5 C325,-3 350,13 375,5 C395,-1 410,11 420,7"
+            stroke="#a80020" stroke-width="2.4" fill="none" stroke-linecap="round" opacity="0.92"/>
+      <!-- Lower weave: red bright -->
+      <path d="M0,9 C25,1 50,15 75,7 C100,-1 125,17 150,9 C175,1 200,15 225,9 C250,1 275,15 300,7 C325,-1 350,15 375,7 C395,1 410,13 420,9"
+            stroke="#d00026" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.8"/>
+      <!-- Extra navy thin -->
+      <path d="M0,11 C25,19 50,5 75,17 C100,25 125,9 150,19 C175,27 200,11 225,19 C250,25 275,9 300,17 C325,25 350,9 375,17 C395,23 410,13 420,15"
+            stroke="#0a0a25" stroke-width="1.4" fill="none" stroke-linecap="round" opacity="0.8"/>
+      <!-- Tiny red highlights for fibers -->
+      <path d="M40,1 C50,-2 60,3 70,0" stroke="#ff3050" stroke-width="0.8" fill="none" opacity="0.7"/>
+      <path d="M180,2 C190,-1 200,4 210,1" stroke="#ff3050" stroke-width="0.8" fill="none" opacity="0.7"/>
+      <path d="M310,1 C320,-2 330,3 340,0" stroke="#ff3050" stroke-width="0.8" fill="none" opacity="0.7"/>
+    </g>
+
+    <!-- ============ HEART PENDANT (hanging from middle) ============ -->
+    <g transform="translate(305, 152)">
+      <!-- Small connector ring linking pendant to cord -->
+      <circle cx="0" cy="0" r="4.5" fill="none" stroke="url(#silverChain)" stroke-width="1.8"/>
+      <!-- Short chain link to pendant -->
+      <ellipse cx="0" cy="9" rx="3" ry="6" fill="none" stroke="url(#silverChain)" stroke-width="1.6"/>
+      <ellipse cx="0" cy="20" rx="6" ry="3" fill="none" stroke="url(#silverChain)" stroke-width="1.6"/>
+
+      <!-- Half-heart pendant: LEFT half of heart with jagged broken edge on right -->
+      <g transform="translate(-2, 28) rotate(-8)">
+        <!-- Pendant shape: rounded outer (left) edge, jagged inner (right) edge -->
+        <path d="M 4,0
+                 C 4,-6 -4,-9 -10,-6
+                 C -16,-9 -24,-6 -24,0
+                 C -24,8 -18,16 -8,26
+                 C -2,32 2,38 4,42
+                 L 1,38 L 5,34 L 1,30 L 5,26 L 1,22 L 5,18 L 1,14 L 5,10 L 1,6 L 5,2 Z"
+              fill="url(#heartGrad)"
+              stroke="#2a2a2a"
+              stroke-width="0.7"
+              stroke-linejoin="round"/>
+        <!-- Highlight gleam top-left -->
+        <ellipse cx="-14" cy="-2" rx="6" ry="2.5" fill="#ffffff" opacity="0.55" transform="rotate(-25 -14 -2)"/>
+        <!-- Secondary smaller highlight -->
+        <ellipse cx="-8" cy="6" rx="3" ry="1.2" fill="#ffffff" opacity="0.4" transform="rotate(-20 -8 6)"/>
+        <!-- Small dot detail (engraving look) -->
+        <circle cx="-10" cy="14" r="1.2" fill="#ffffff" opacity="0.45"/>
+        <circle cx="-6" cy="20" r="0.8" fill="#ffffff" opacity="0.35"/>
+        <!-- Subtle inner shadow on jagged edge -->
+        <path d="M 4,2 L 1,6 L 5,10 L 1,14 L 5,18 L 1,22 L 5,26 L 1,30 L 5,34 L 1,38 L 4,42"
+              stroke="#000" stroke-width="0.5" fill="none" opacity="0.5"/>
+      </g>
+    </g>
+
+    <!-- ============ CHAIN LINKS (RIGHT SECTION) ============ -->
+    <g transform="translate(530, 145)">
+      <!-- Alternating oval link orientations -->
+      <ellipse cx="0" cy="0" rx="9" ry="4.5" fill="none" stroke="url(#silverChain)" stroke-width="2"/>
+      <ellipse cx="11" cy="0" rx="4.5" ry="9" fill="none" stroke="url(#silverChain)" stroke-width="2"/>
+      <ellipse cx="22" cy="0" rx="9" ry="4.5" fill="none" stroke="url(#silverChain)" stroke-width="2"/>
+      <ellipse cx="33" cy="0" rx="4.5" ry="9" fill="none" stroke="url(#silverChain)" stroke-width="2"/>
+      <ellipse cx="44" cy="0" rx="9" ry="4.5" fill="none" stroke="url(#silverChain)" stroke-width="2"/>
+      <ellipse cx="55" cy="0" rx="4.5" ry="9" fill="none" stroke="url(#silverChain)" stroke-width="2"/>
+    </g>
+
+    <!-- ============ LOBSTER CLASP (FAR RIGHT) ============ -->
+    <g transform="translate(595, 145)">
+      <!-- Main hook body shape (teardrop with opening) -->
+      <path d="M 2,-14
+               C -6,-14 -10,-8 -10,-2
+               C -10,6 -4,12 4,12
+               L 18,12
+               C 26,12 28,6 28,0
+               C 28,-8 22,-14 14,-14
+               L 8,-14
+               L 8,-8
+               L 14,-8
+               C 18,-8 20,-4 20,0
+               C 20,4 18,6 14,6
+               L 4,6
+               C 0,6 -2,2 -2,-2
+               C -2,-6 0,-10 4,-10
+               L 4,-14 Z"
+            fill="url(#claspBody)"
+            stroke="#3a3a3a"
+            stroke-width="0.7"/>
+      <!-- Inner lever/gate -->
+      <line x1="8" y1="-8" x2="8" y2="6" stroke="#2a2a2a" stroke-width="0.6"/>
+      <line x1="14" y1="-8" x2="14" y2="6" stroke="#2a2a2a" stroke-width="0.6"/>
+      <!-- Top notch where chain attaches -->
+      <circle cx="22" cy="-10" r="1.5" fill="#1a1a1a"/>
+      <!-- Highlight reflections -->
+      <path d="M -6,-8 Q -4,-4 -2,0" stroke="#ffffff" stroke-width="1.2" fill="none" opacity="0.55" stroke-linecap="round"/>
+      <ellipse cx="22" cy="-6" rx="2" ry="1" fill="#ffffff" opacity="0.6"/>
+      <!-- Small nub indicating hinge -->
+      <circle cx="6" cy="-1" r="1" fill="#1a1a1a"/>
+    </g>
+
+  </svg>
+</div>
+
+</div>
+
+<div class="nav" id="nav">
+  <button class="nav-btn" id="prev-btn" disabled>‹</button>
+  <div class="nav-page" id="nav-page">1 / 3</div>
+  <button class="nav-btn" id="next-btn">›</button>
+</div>
+
+<script>
+  // === LOCK ===
+  const input = document.getElementById('lock-input');
+  const btn = document.getElementById('lock-btn');
+  const error = document.getElementById('lock-error');
+  const sticker = document.getElementById('lock-sticker');
+  const nav = document.getElementById('nav');
+  const pages = Array.from(document.querySelectorAll('.page'));
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const pageLabel = document.getElementById('nav-page');
+
+  const CORRECT_DAY = 11;
+  const CORRECT_MONTH = 6;
+  let unlocked = false;
+  let currentPage = 0;
+  let isFlipping = false;
+  const bracelet = document.getElementById('bracelet');
+
+  // Auto-format date input (DD/MM)
+  input.addEventListener('input', (e) => {
+    let v = e.target.value.replace(/\D/g, '').slice(0, 4);
+    let f = v;
+    if (v.length > 2) f = v.slice(0,2) + '/' + v.slice(2);
+    e.target.value = f;
+    error.classList.remove('visible');
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') tryUnlock();
+  });
+
+  btn.addEventListener('click', tryUnlock);
+
+  function tryUnlock() {
+    const value = input.value.trim().replace(/-/g, '/');
+    const match = value.match(/^(\d{1,2})\/(\d{1,2})$/);
+    let day = null, month = null;
+    if (match) {
+      day = parseInt(match[1], 10);
+      month = parseInt(match[2], 10);
+    }
+
+    if (day === CORRECT_DAY && month === CORRECT_MONTH) {
+      // Correct! Unlock
+      unlocked = true;
+      flipForward();
+      setTimeout(() => {
+        nav.classList.add('visible');
+      }, 600);
+      return;
+    }
+
+    // Wrong - choose message based on what they entered
+    if (day === 17 && month === 5) {
+      error.textContent = '¡Esa también es importante pero no es!';
+    } else if (day === 15 && month === 2) {
+      error.textContent = 'Esa no es tan importante';
+    } else {
+      error.textContent = 'Sigue intentando';
+    }
+
+    error.classList.add('visible');
+    sticker.classList.remove('shake');
+    void sticker.offsetWidth;
+    sticker.classList.add('shake');
+    input.select();
+  }
+
+  // === PAGE FLIP ===
+  function flipForward() {
+    // Don't flip the back cover (last page) - it stays as final view
+    if (isFlipping || currentPage >= pages.length - 1) return;
+    if (!unlocked && currentPage === 0) return;
+    isFlipping = true;
+    pages[currentPage].classList.add('flipped');
+    currentPage++;
+    updateNav();
+    // Hide bracelet immediately when leaving page 1
+    if (currentPage !== 1) {
+      bracelet.classList.remove('visible');
+    }
+    setTimeout(() => {
+      isFlipping = false;
+      // Show bracelet only if we landed on page 1
+      if (currentPage === 1 && unlocked) {
+        bracelet.classList.add('visible');
+      }
+    }, 1400);
+  }
+
+  function flipBackward() {
+    if (isFlipping || currentPage <= 1) return;
+    isFlipping = true;
+    currentPage--;
+    pages[currentPage].classList.remove('flipped');
+    updateNav();
+    // Hide bracelet during transition
+    bracelet.classList.remove('visible');
+    setTimeout(() => {
+      isFlipping = false;
+      // Show bracelet only if we landed on page 1
+      if (currentPage === 1 && unlocked) {
+        bracelet.classList.add('visible');
+      }
+    }, 1400);
+  }
+
+  function autoClose() {
+    // Flip every page back to closed state, in reverse, with stagger
+    isFlipping = true;
+    nav.classList.remove('visible');
+    bracelet.classList.remove('visible');
+    let i = pages.length - 1;
+    const closeNext = () => {
+      if (i < 0) {
+        // All closed
+        currentPage = 0;
+        isFlipping = false;
+        // Reset lock so user can re-enter
+        setTimeout(() => {
+          input.value = '';
+          unlocked = false;
+          updateNav();
+        }, 800);
+        return;
+      }
+      pages[i].classList.remove('flipped');
+      i--;
+      setTimeout(closeNext, 350);
+    };
+    closeNext();
+  }
+
+  function updateNav() {
+    // Total readable pages exclude cover (page 0) and back cover (last page)
+    const total = pages.length - 2;
+    const display = Math.min(Math.max(currentPage, 1), total);
+    pageLabel.textContent = `${display} / ${total}`;
+    prevBtn.disabled = currentPage <= 1;
+    nextBtn.disabled = currentPage >= pages.length - 1;
+  }
+
+  prevBtn.addEventListener('click', flipBackward);
+  nextBtn.addEventListener('click', flipForward);
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    if (!unlocked) return;
+    if (e.key === 'ArrowRight') flipForward();
+    if (e.key === 'ArrowLeft') flipBackward();
+  });
+
+  // Auto-focus on load
+  window.addEventListener('load', () => {
+    setTimeout(() => input.focus(), 300);
+  });
+</script>
+
+</body>
+</html>
